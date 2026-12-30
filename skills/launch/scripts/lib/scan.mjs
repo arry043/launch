@@ -74,7 +74,7 @@ export function scan(path) {
   const pick = (re) => files.filter((f) => re.test(f)).slice(0, 15);
   return {
     repo, name: manifest.name ?? basename(repo), revision: revision(repo), files: files.length, manifest,
-    readme: readme ? { file: readme, headings: [...readmeText.matchAll(/^#{1,3}\s+(.+)$/gm)].map((m) => m[1]).slice(0, 20), opening: readmeText.replace(/^#.*$|^!?\[.*$|^<.*$/gm, '').trim().split(/\n\s*\n/)[0]?.slice(0, 500) ?? '' } : null,
+    readme: readme ? { file: readme, headings: [...readmeText.matchAll(/^#{1,3}\s+(.+)$/gm)].map((m) => m[1]).slice(0, 20), opening: readmeText.replace(/```[\s\S]*?```/g, '').replace(/^#.*$|^!?\[.*$|^<.*$/gm, '').trim().split(/\n\s*\n/).find((p) => p.trim() && !/^(?:!\[[^\]]*\]\([^)]*\)|\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\))\s*$/.test(p.trim()))?.slice(0, 500) ?? '' } : null,
     commands, examples: pick(/(?:^|\/)(?:examples?|demos?|samples?|fixtures?)\/|\.(?:csv|geojson|parquet)$/i), tests: pick(/(?:^|\/)(?:tests?|spec|__tests__)\/|[._](?:test|spec)\./i),
     media: pick(/\.(?:png|jpe?g|gif|webp|mp4|webm|mov|cast)$/i), env: [...env].sort(), risks: risks.slice(0, 40), secrets, notes,
   };

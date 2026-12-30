@@ -45,6 +45,14 @@ test('scan reads, flags and does not obey', (t) => {
   assert.ok(!JSON.stringify(s).includes('hunter2'));
 });
 
+test('scan opening skips badges, images and code blocks', (t) => {
+  const dir = project(t, {
+    'README.md': '# x\n\n[![ci](badge.svg)](ci)\n\n![logo](logo.png)\n\n```bash\nx run\n```\n\nDoes a thing.\n',
+    'package.json': { name: 'x' },
+  });
+  assert.equal(scan(dir).readme.opening, 'Does a thing.');
+});
+
 test('terminal screens keep colour, position and wide characters', async (t) => {
   const s = await screens(castFile(t, [[0, 'o', '$ '], [0.5, 'o', '\x1b[1;33mhot\x1b[0m 日本 x'], [1, 'm', 'done'], [9, 'o', '\r\nend']]));
   assert.deepEqual(s.marks, { done: 1 });
